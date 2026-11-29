@@ -40,8 +40,8 @@ const SECTIONS = {
 } as const;
 
 const formatStyles = {
-  STAR: { badge: 'bg-purple-100 text-purple-800', letter: 'text-purple-700', rule: 'border-purple-300' },
-  CURL: { badge: 'bg-green-100 text-green-800', letter: 'text-green-700', rule: 'border-green-300' },
+  STAR: { badge: 'bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-200', letter: 'text-purple-700 dark:text-purple-300', rule: 'border-purple-300 dark:border-purple-700' },
+  CURL: { badge: 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200', letter: 'text-green-700 dark:text-green-300', rule: 'border-green-300 dark:border-green-700' },
 };
 
 const shuffled = <T,>(items: T[]): T[] => {
@@ -154,7 +154,7 @@ export default function FlashcardPractice({ start, onClose }: FlashcardPracticeP
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-slate-900/95 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-sm" />
         <Dialog.Content
           className="fixed inset-0 flex flex-col p-4 sm:p-8 overflow-y-auto focus:outline-none"
           onOpenAutoFocus={(e) => e.preventDefault()}
@@ -177,7 +177,7 @@ export default function FlashcardPractice({ start, onClose }: FlashcardPracticeP
                     id="practiceFilter"
                     value={competencyFilter}
                     onChange={(e) => changeFilter(e.target.value)}
-                    className="h-10 max-w-[12rem] sm:max-w-[16rem] appearance-none pl-3 pr-9 rounded-md bg-white text-gray-900 font-medium border border-gray-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    className="h-10 max-w-[12rem] sm:max-w-[16rem] appearance-none pl-3 pr-9 rounded-md bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 font-medium border border-gray-300 dark:border-slate-600 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400"
                   >
                     <option value="all">All competencies</option>
                     {competenciesWithCards.map((c) => (
@@ -188,7 +188,7 @@ export default function FlashcardPractice({ start, onClose }: FlashcardPracticeP
                   </select>
                   <svg
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-slate-400"
                     viewBox="0 0 20 20"
                     fill="none"
                     stroke="currentColor"
@@ -224,9 +224,9 @@ export default function FlashcardPractice({ start, onClose }: FlashcardPracticeP
 
             {total === 0 || !current ? (
               <div className="flex-1 flex items-center justify-center">
-                <div className="bg-white rounded-xl p-8 text-center max-w-md">
-                  <p className="text-lg font-semibold text-gray-900 mb-2">No stories to practice yet</p>
-                  <p className="text-gray-700">Add cards to your competencies, then come back here to practice them.</p>
+                <div className="bg-white dark:bg-slate-900 rounded-xl p-8 text-center max-w-md">
+                  <p className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">No stories to practice yet</p>
+                  <p className="text-gray-700 dark:text-slate-300">Add cards to your competencies, then come back here to practice them.</p>
                 </div>
               </div>
             ) : (
@@ -300,23 +300,23 @@ export default function FlashcardPractice({ start, onClose }: FlashcardPracticeP
 }
 
 const faceBase =
-  'col-start-1 row-start-1 rounded-2xl bg-white shadow-2xl [backface-visibility:hidden] flex flex-col min-h-0';
+  'col-start-1 row-start-1 rounded-2xl bg-white dark:bg-slate-800 dark:ring-1 dark:ring-white/10 shadow-2xl [backface-visibility:hidden] flex flex-col min-h-0';
 
 function CardFront({ item, hidden }: { item: DeckItem; hidden: boolean }) {
   const { card, competency } = item;
   return (
     <div className={`${faceBase} items-center justify-center text-center p-8 sm:p-12`} aria-hidden={hidden}>
-      <span className="text-sm font-semibold uppercase tracking-wide text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
+      <span className="text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-3 py-1 rounded-full">
         {competency.name}
       </span>
-      <p className="mt-6 text-gray-700 text-lg">
-        Tell me about a time you showed <span className="font-semibold text-gray-900">{competency.name}</span>.
+      <p className="mt-6 text-gray-700 dark:text-slate-300 text-lg">
+        Tell me about a time you showed <span className="font-semibold text-gray-900 dark:text-slate-100">{competency.name}</span>.
       </p>
-      <h2 className="mt-4 text-2xl sm:text-3xl font-bold text-gray-900 leading-snug">{card.title}</h2>
+      <h2 className="mt-4 text-2xl sm:text-3xl font-bold text-gray-900 dark:text-slate-100 leading-snug">{card.title}</h2>
       <span className={`mt-6 text-xs font-semibold px-2.5 py-1 rounded-full ${formatStyles[card.format].badge}`}>
         {card.format}
       </span>
-      <p className="mt-8 text-sm text-gray-600">Click the card or press Space to see your story</p>
+      <p className="mt-8 text-sm text-gray-600 dark:text-slate-400">Click the card or press Space to see your story</p>
     </div>
   );
 }
@@ -329,16 +329,16 @@ function CardBack({ item, hidden }: { item: DeckItem; hidden: boolean }) {
 
   return (
     <div className={`${faceBase} [transform:rotateY(180deg)] overflow-hidden`} aria-hidden={hidden}>
-      <div className="px-6 sm:px-8 pt-6 pb-4 border-b border-gray-200">
+      <div className="px-6 sm:px-8 pt-6 pb-4 border-b border-gray-200 dark:border-slate-700">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-xs font-semibold uppercase tracking-wide text-blue-700">{competency.name}</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">{competency.name}</span>
           <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${styles.badge}`}>{card.format}</span>
         </div>
-        <h2 className="text-xl font-bold text-gray-900">{card.title}</h2>
+        <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100">{card.title}</h2>
       </div>
       <div data-no-flip className="flex-1 overflow-y-auto px-6 sm:px-8 py-5 space-y-5 cursor-auto">
         {isEmpty ? (
-          <p className="text-gray-700 italic">
+          <p className="text-gray-700 dark:text-slate-300 italic">
             This story has no details yet. Close practice and click the card to fill it in.
           </p>
         ) : (
@@ -346,14 +346,14 @@ function CardBack({ item, hidden }: { item: DeckItem; hidden: boolean }) {
             const text = card.content[key]?.trim();
             return (
               <section key={key} className={`border-l-4 pl-4 ${styles.rule}`}>
-                <h3 className="text-sm font-bold uppercase tracking-wide text-gray-800 mb-1">
+                <h3 className="text-sm font-bold uppercase tracking-wide text-gray-800 dark:text-slate-200 mb-1">
                   <span className={styles.letter}>{label[0]}</span>
                   {label.slice(1)}
                 </h3>
                 {text ? (
-                  <p className="text-gray-900 leading-relaxed whitespace-pre-wrap">{text}</p>
+                  <p className="text-gray-900 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">{text}</p>
                 ) : (
-                  <p className="text-gray-600 italic">Not written yet</p>
+                  <p className="text-gray-600 dark:text-slate-400 italic">Not written yet</p>
                 )}
               </section>
             );

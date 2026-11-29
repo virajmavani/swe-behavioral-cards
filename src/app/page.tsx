@@ -8,12 +8,15 @@ import CompetencySection from "@/components/CompetencySection";
 import CompetencyManager from "@/components/CompetencyManager";
 import Settings from "@/components/Settings";
 import SetSelector from "@/components/SetSelector";
+import FlashcardPractice, { PracticeStart } from "@/components/FlashcardPractice";
 
 export default function Home() {
   const { activeSet } = useApp();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isCompetencyManagerOpen, setIsCompetencyManagerOpen] = useState(false);
   const [editingCompetency, setEditingCompetency] = useState<Competency | null>(null);
+  const [practiceStart, setPracticeStart] = useState<PracticeStart | null>(null);
+  const totalCards = activeSet.competencies.reduce((n, c) => n + c.cards.length, 0);
 
   return (
     <div className="min-h-screen max-w-6xl mx-auto px-4 py-8 sm:px-6 sm:py-12">
@@ -69,31 +72,45 @@ export default function Home() {
 
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-xl font-bold text-gray-800">{activeSet.name} Competencies</h2>
-          <button
-            onClick={() => {
-              setEditingCompetency(null);
-              setIsCompetencyManagerOpen(true);
-            }}
-            className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center font-medium"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="mr-2"
+          <div className="flex flex-wrap gap-2 justify-end">
+            <button
+              onClick={() => setPracticeStart({})}
+              disabled={totalCards === 0}
+              title={totalCards === 0 ? 'Add a card to start practicing' : 'Practice every story in this set as flashcards'}
+              className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 flex items-center font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <path
-                d="M10 4V16M4 10H16"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Add New Competency
-          </button>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2" aria-hidden="true">
+                <rect x="2" y="6" width="15" height="13" rx="2" />
+                <path d="M7 3h13a2 2 0 0 1 2 2v11" />
+              </svg>
+              Practice ({totalCards})
+            </button>
+            <button
+              onClick={() => {
+                setEditingCompetency(null);
+                setIsCompetencyManagerOpen(true);
+              }}
+              className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center font-medium"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="mr-2"
+              >
+                <path
+                  d="M10 4V16M4 10H16"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Add New Competency
+            </button>
+          </div>
         </div>
         
         <Accordion.Root
@@ -110,6 +127,7 @@ export default function Home() {
                 setEditingCompetency(competency);
                 setIsCompetencyManagerOpen(true);
               }}
+              onPractice={(start) => setPracticeStart(start)}
             />
           ))}
         </Accordion.Root>
@@ -153,6 +171,7 @@ export default function Home() {
       </footer>
 
       <Settings open={isSettingsOpen} onOpenChange={setIsSettingsOpen} />
+      <FlashcardPractice start={practiceStart} onClose={() => setPracticeStart(null)} />
       <CompetencyManager 
         open={isCompetencyManagerOpen} 
         onOpenChange={setIsCompetencyManagerOpen}

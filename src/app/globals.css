@@ -7,11 +7,16 @@
   --foreground: #171717;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The UI is designed for a light theme only (white cards, inputs and dialogs).
+   Don't switch to light-on-dark text when the OS is in dark mode. */
+:root {
+  color-scheme: light;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b7280; /* gray-500: readable on white */
+  opacity: 1;
 }
 
 body {

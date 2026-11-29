@@ -6,13 +6,15 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Card, Competency, CardFormat } from '@/types';
 import { useApp } from '@/context/AppContext';
 import CardEditor from './CardEditor';
+import type { PracticeStart } from './FlashcardPractice';
 
 interface CompetencySectionProps {
   competency: Competency;
   onEdit?: () => void;
+  onPractice?: (start: PracticeStart) => void;
 }
 
-export default function CompetencySection({ competency, onEdit }: CompetencySectionProps) {
+export default function CompetencySection({ competency, onEdit, onPractice }: CompetencySectionProps) {
   const { addCard, deleteCard } = useApp();
   const [isNewCardDialogOpen, setIsNewCardDialogOpen] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState('');
@@ -88,7 +90,7 @@ export default function CompetencySection({ competency, onEdit }: CompetencySect
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content className="p-4 bg-white data-[state=open]:animate-slideDown data-[state=closed]:animate-slideUp overflow-hidden">
-        <div className="mb-4">
+        <div className="mb-4 flex flex-wrap gap-2">
           <button
             onClick={() => setIsNewCardDialogOpen(true)}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center"
@@ -111,6 +113,18 @@ export default function CompetencySection({ competency, onEdit }: CompetencySect
             </svg>
             Add New Card
           </button>
+          {onPractice && competency.cards.length > 0 && (
+            <button
+              onClick={() => onPractice({ competencyId: competency.id })}
+              className="px-4 py-2 bg-white text-indigo-700 border border-indigo-300 rounded-md hover:bg-indigo-50 flex items-center font-medium"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2" aria-hidden="true">
+                <rect x="2" y="6" width="15" height="13" rx="2" />
+                <path d="M7 3h13a2 2 0 0 1 2 2v11" />
+              </svg>
+              Practice
+            </button>
+          )}
         </div>
 
         {competency.cards.length === 0 ? (
@@ -135,6 +149,22 @@ export default function CompetencySection({ competency, onEdit }: CompetencySect
                     }`}>
                       {card.format}
                     </span>
+                    {onPractice && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPractice({ competencyId: competency.id, cardId: card.id, flipped: true });
+                        }}
+                        className="text-indigo-600 hover:text-indigo-800 p-1 hover:bg-indigo-50 rounded-full"
+                        aria-label="View story"
+                        title="View story"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    )}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();

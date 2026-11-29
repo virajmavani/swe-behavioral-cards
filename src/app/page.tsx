@@ -7,6 +7,7 @@ import { Competency } from "@/types";
 import CompetencySection from "@/components/CompetencySection";
 import CompetencyManager from "@/components/CompetencyManager";
 import Settings from "@/components/Settings";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import SetSelector from "@/components/SetSelector";
 import FlashcardPractice, { PracticeStart } from "@/components/FlashcardPractice";
 
@@ -20,7 +21,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen max-w-6xl mx-auto px-4 py-8 sm:px-6 sm:py-12">
-      <header className="mb-8 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-lg p-6 shadow-md">
+      <header className="mb-8 bg-gradient-to-r from-blue-600 dark:from-blue-800 to-indigo-700 dark:to-indigo-900 text-white rounded-lg p-6 shadow-md">
         <div className="flex justify-between items-center mb-4">
           <h1 className="text-2xl sm:text-3xl font-bold flex items-center">
             <svg className="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -28,6 +29,8 @@ export default function Home() {
             </svg>
             SWE Behavioral Interview Prep
           </h1>
+          <div className="flex items-center gap-2">
+          <ThemeToggle />
           <button
             onClick={() => setIsSettingsOpen(true)}
             className="p-2 rounded-md hover:bg-blue-500 bg-blue-600/40 transition-colors"
@@ -48,6 +51,7 @@ export default function Home() {
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
           </button>
+          </div>
         </div>
         <p className="text-blue-100 max-w-3xl text-lg">
           Prepare your behavioral interview stories using the STAR (Situation, Task, Action, Result) or CURL (Challenge, Understanding, Response, Lesson) formats. Create cards for each competency and organize your stories.
@@ -71,7 +75,7 @@ export default function Home() {
         <SetSelector />
 
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-gray-800">{activeSet.name} Competencies</h2>
+          <h2 className="text-xl font-bold text-gray-800 dark:text-slate-200">{activeSet.name} Competencies</h2>
           <div className="flex flex-wrap gap-2 justify-end">
             <button
               onClick={() => setPracticeStart({})}
@@ -133,8 +137,8 @@ export default function Home() {
         </Accordion.Root>
         
         {activeSet.competencies.length === 0 && (
-          <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-            <p className="text-gray-700 font-medium mb-4">No competencies available. Add your first competency to get started!</p>
+          <div className="text-center py-8 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-dashed border-gray-300 dark:border-slate-600">
+            <p className="text-gray-700 dark:text-slate-300 font-medium mb-4">No competencies available. Add your first competency to get started!</p>
             <button
               onClick={() => {
                 setEditingCompetency(null);
@@ -164,7 +168,7 @@ export default function Home() {
         )}
       </main>
 
-      <footer className="mt-12 text-center text-gray-700 text-sm border-t pt-4">
+      <footer className="mt-12 text-center text-gray-700 dark:text-slate-300 text-sm border-t pt-4">
         <p className="font-medium">
           Behavioral Interview Prep Tool &copy; {new Date().getFullYear()}
         </p>

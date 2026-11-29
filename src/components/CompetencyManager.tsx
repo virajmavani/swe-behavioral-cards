@@ -72,46 +72,46 @@ export default function CompetencyManager({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg p-6 max-w-md w-full shadow-xl border border-gray-200">
-          <Dialog.Title className="text-xl font-bold mb-4 text-blue-800 border-b pb-2">
+        <Dialog.Overlay className="fixed inset-0 bg-black/50 dark:bg-black/70" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-slate-900 rounded-lg p-6 max-w-md w-full shadow-xl border border-gray-200 dark:border-slate-700">
+          <Dialog.Title className="text-xl font-bold mb-4 text-blue-800 dark:text-blue-200 border-b pb-2">
             {editCompetency ? 'Edit Competency' : 'Add New Competency'}
             {editCompetency && isPresetCompetency(editCompetency) && (
-              <span className="ml-2 text-xs font-normal text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+              <span className="ml-2 text-xs font-normal text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-1 rounded-full">
                 {presetName} Preset
               </span>
             )}
           </Dialog.Title>
           
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-300 text-red-700 rounded-md">
+            <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 rounded-md">
               {error}
             </div>
           )}
           
           <div className="space-y-4">
             {editCompetency && isPresetCompetency(editCompetency) && (
-              <div className="p-3 bg-blue-50 text-blue-700 rounded-md mb-4 text-sm">
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 rounded-md mb-4 text-sm">
                 <p className="font-medium">This competency comes from the {presetName} preset</p>
                 <p>You can edit or delete it, and restore the preset from Settings.</p>
               </div>
             )}
             
             <div>
-              <label htmlFor="competencyName" className="block text-sm font-semibold mb-2 text-gray-700">
+              <label htmlFor="competencyName" className="block text-sm font-semibold mb-2 text-gray-700 dark:text-slate-300">
                 Competency Name
               </label>
               <input
                 id="competencyName"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 border text-gray-800 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+                className="w-full px-3 py-2 border text-gray-800 dark:text-slate-200 border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
                 placeholder="e.g., Problem Solving, Leadership"
               />
             </div>
             
             <div>
-              <label htmlFor="competencyDescription" className="block text-sm font-semibold mb-2 text-gray-700">
+              <label htmlFor="competencyDescription" className="block text-sm font-semibold mb-2 text-gray-700 dark:text-slate-300">
                 Description
               </label>
               <textarea
@@ -119,7 +119,7 @@ export default function CompetencyManager({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border text-gray-800 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+                className="w-full px-3 py-2 border text-gray-800 dark:text-slate-200 border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
                 placeholder="Briefly describe this competency..."
               />
             </div>
@@ -143,7 +143,7 @@ export default function CompetencyManager({
                   resetForm();
                   onOpenChange(false);
                 }}
-                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-md font-medium transition-colors"
+                className="px-4 py-2 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-800 dark:text-slate-200 rounded-md font-medium transition-colors"
               >
                 Cancel
               </button>

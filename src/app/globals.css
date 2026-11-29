@@ -7,15 +7,40 @@
   --foreground: #171717;
 }
 
-/* The UI is designed for a light theme only (white cards, inputs and dialogs).
-   Don't switch to light-on-dark text when the OS is in dark mode. */
+/* Theme is chosen by the `dark` class on <html> (see ThemeContext), not by the OS
+   media query directly, so users can override their system setting. */
 :root {
   color-scheme: light;
+  --placeholder: #6b7280; /* gray-500 */
+}
+
+:root.dark {
+  color-scheme: dark; /* dark native scrollbars, select popups and form controls */
+  --background: #020617; /* slate-950 */
+  --foreground: #e2e8f0; /* slate-200 */
+  --placeholder: #94a3b8; /* slate-400 */
+}
+
+/* Default border colour for elements that use `border` without a colour class. */
+@layer base {
+  .dark *,
+  .dark ::before,
+  .dark ::after {
+    border-color: #334155; /* slate-700 */
+  }
+
+  /* Text fields with no background class would otherwise get the browser's
+     dark-gray default; utilities still override this. */
+  .dark input:not([type='radio']):not([type='checkbox']),
+  .dark textarea,
+  .dark select {
+    background-color: #0f172a; /* slate-900 */
+  }
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #6b7280; /* gray-500: readable on white */
+  color: var(--placeholder);
   opacity: 1;
 }
 

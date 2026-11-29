@@ -36,10 +36,10 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
       className="border rounded-lg overflow-hidden mb-4"
     >
       <Accordion.Header className="w-full">
-        <Accordion.Trigger className="flex justify-between items-center w-full p-4 bg-blue-50 hover:bg-blue-100 text-left border-l-4 border-blue-500 shadow-sm">
+        <Accordion.Trigger className="flex justify-between items-center w-full p-4 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-left border-l-4 border-blue-500 shadow-sm">
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-blue-800">{competency.name}</h3>
-            <p className="text-sm text-gray-800 font-medium">{competency.description}</p>
+            <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-200">{competency.name}</h3>
+            <p className="text-sm text-gray-800 dark:text-slate-200 font-medium">{competency.description}</p>
           </div>
           <div className="flex items-center space-x-3">
             {onEdit && (
@@ -48,7 +48,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                   e.stopPropagation();
                   onEdit();
                 }}
-                className="text-blue-600 hover:text-blue-800 p-1 hover:bg-blue-50 rounded-full"
+                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 p-1 hover:bg-blue-50 dark:hover:bg-blue-900/40 rounded-full"
                 aria-label="Edit competency"
                 title="Edit competency"
               >
@@ -67,7 +67,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                 </svg>
               </div>
             )}
-            <span className="text-sm font-medium bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+            <span className="text-sm font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">
               {competency.cards.length} {competency.cards.length === 1 ? 'card' : 'cards'}
             </span>
             <svg
@@ -76,7 +76,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
               viewBox="0 0 20 20"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="transform transition-transform data-[state=open]:rotate-180 text-blue-700"
+              className="transform transition-transform data-[state=open]:rotate-180 text-blue-700 dark:text-blue-300"
             >
               <path
                 d="M5 7.5L10 12.5L15 7.5"
@@ -89,7 +89,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
           </div>
         </Accordion.Trigger>
       </Accordion.Header>
-      <Accordion.Content className="p-4 bg-white data-[state=open]:animate-slideDown data-[state=closed]:animate-slideUp overflow-hidden">
+      <Accordion.Content className="p-4 bg-white dark:bg-slate-900 data-[state=open]:animate-slideDown data-[state=closed]:animate-slideUp overflow-hidden">
         <div className="mb-4 flex flex-wrap gap-2">
           <button
             onClick={() => setIsNewCardDialogOpen(true)}
@@ -116,7 +116,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
           {onPractice && competency.cards.length > 0 && (
             <button
               onClick={() => onPractice({ competencyId: competency.id })}
-              className="px-4 py-2 bg-white text-indigo-700 border border-indigo-300 rounded-md hover:bg-indigo-50 flex items-center font-medium"
+              className="px-4 py-2 bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 rounded-md hover:bg-indigo-50 dark:hover:bg-indigo-950/50 flex items-center font-medium"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2" aria-hidden="true">
                 <rect x="2" y="6" width="15" height="13" rx="2" />
@@ -128,7 +128,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
         </div>
 
         {competency.cards.length === 0 ? (
-          <p className="text-gray-700 text-center py-6 bg-gray-50 rounded-lg border border-dashed border-gray-300 font-medium">
+          <p className="text-gray-700 dark:text-slate-300 text-center py-6 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-dashed border-gray-300 dark:border-slate-600 font-medium">
             No cards yet. Add your first card to get started!
           </p>
         ) : (
@@ -136,16 +136,16 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
             {competency.cards.map((card) => (
               <div
                 key={card.id}
-                className="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all cursor-pointer bg-white hover:border-blue-300"
+                className="border border-gray-200 dark:border-slate-700 rounded-lg p-4 hover:shadow-lg transition-all cursor-pointer bg-white dark:bg-slate-900 hover:border-blue-300 dark:hover:border-blue-700"
                 onClick={() => setEditingCard(card)}
               >
                 <div className="flex justify-between items-start mb-3">
-                  <h4 className="font-semibold text-gray-800">{card.title}</h4>
+                  <h4 className="font-semibold text-gray-800 dark:text-slate-200">{card.title}</h4>
                   <div className="flex space-x-2">
                     <span className={`text-xs px-2 py-1 rounded-full ${
                       card.format === 'STAR' 
-                        ? 'bg-purple-100 text-purple-800' 
-                        : 'bg-green-100 text-green-800'
+                        ? 'bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-200' 
+                        : 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200'
                     }`}>
                       {card.format}
                     </span>
@@ -155,7 +155,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                           e.stopPropagation();
                           onPractice({ competencyId: competency.id, cardId: card.id, flipped: true });
                         }}
-                        className="text-indigo-600 hover:text-indigo-800 p-1 hover:bg-indigo-50 rounded-full"
+                        className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 p-1 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-full"
                         aria-label="View story"
                         title="View story"
                       >
@@ -172,7 +172,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                           deleteCard(competency.id, card.id);
                         }
                       }}
-                      className="text-red-500 hover:text-red-700 p-1 hover:bg-red-50 rounded-full"
+                      className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 p-1 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-full"
                       aria-label="Delete card"
                     >
                       <svg
@@ -195,12 +195,12 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                 </div>
                 
                 <div className={`text-sm border-l-2 pl-3 py-1 mb-3 
-                  ${card.format === 'STAR' ? 'border-purple-300' : 'border-green-300'}`}>
+                  ${card.format === 'STAR' ? 'border-purple-300 dark:border-purple-700' : 'border-green-300 dark:border-green-700'}`}>
                   {card.format === 'STAR' ? (
                     <div>
                       {card.content.situation && (
                         <p className="truncate">
-                          <span className="font-medium text-purple-700">S:</span>{" "}
+                          <span className="font-medium text-purple-700 dark:text-purple-300">S:</span>{" "}
                           {card.content.situation.substring(0, 60)}
                           {card.content.situation.length > 60 ? "..." : ""}
                         </p>
@@ -209,14 +209,14 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                         !card.content.task && 
                         !card.content.action && 
                         !card.content.result && (
-                          <p className="italic text-gray-700 font-medium">Click to add details</p>
+                          <p className="italic text-gray-700 dark:text-slate-300 font-medium">Click to add details</p>
                         )}
                     </div>
                   ) : (
                     <div>
                       {card.content.challenge && (
                         <p className="truncate">
-                          <span className="font-medium text-green-700">C:</span>{" "}
+                          <span className="font-medium text-green-700 dark:text-green-300">C:</span>{" "}
                           {card.content.challenge.substring(0, 60)}
                           {card.content.challenge.length > 60 ? "..." : ""}
                         </p>
@@ -225,13 +225,13 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                         !card.content.understanding && 
                         !card.content.response && 
                         !card.content.lesson && (
-                          <p className="italic text-gray-700 font-medium">Click to add details</p>
+                          <p className="italic text-gray-700 dark:text-slate-300 font-medium">Click to add details</p>
                         )}
                     </div>
                   )}
                 </div>
                 
-                <div className="text-xs text-gray-600 mt-2 flex items-center">
+                <div className="text-xs text-gray-600 dark:text-slate-400 mt-2 flex items-center">
                   <svg className="w-3 h-3 mr-1 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                   </svg>
@@ -248,46 +248,46 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
           onOpenChange={setIsNewCardDialogOpen}
         >
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-            <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg p-6 max-w-md w-full max-h-[85vh] overflow-auto shadow-xl border border-gray-200">
-              <Dialog.Title className="text-xl font-bold mb-4 text-blue-800 border-b pb-2">
+            <Dialog.Overlay className="fixed inset-0 bg-black/50 dark:bg-black/70" />
+            <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-slate-900 rounded-lg p-6 max-w-md w-full max-h-[85vh] overflow-auto shadow-xl border border-gray-200 dark:border-slate-700">
+              <Dialog.Title className="text-xl font-bold mb-4 text-blue-800 dark:text-blue-200 border-b pb-2">
                 Add New Card
               </Dialog.Title>
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="cardTitle" className="block text-sm font-semibold mb-1 text-gray-700">
+                  <label htmlFor="cardTitle" className="block text-sm font-semibold mb-1 text-gray-700 dark:text-slate-300">
                     Card Title
                   </label>
                   <input
                     id="cardTitle"
                     value={newCardTitle}
                     onChange={(e) => setNewCardTitle(e.target.value)}
-                    className="w-full px-3 py-2 border text-gray-800 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+                    className="w-full px-3 py-2 border text-gray-800 dark:text-slate-200 border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
                     placeholder="e.g., Leading a cross-functional team"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-2 text-gray-700">Format</label>
-                  <div className="flex gap-6 bg-gray-50 p-3 rounded-md">
+                  <label className="block text-sm font-semibold mb-2 text-gray-700 dark:text-slate-300">Format</label>
+                  <div className="flex gap-6 bg-gray-50 dark:bg-slate-800/60 p-3 rounded-md">
                     <label className="inline-flex items-center cursor-pointer">
                       <input
                         type="radio"
                         checked={newCardFormat === 'STAR'}
                         onChange={() => setNewCardFormat('STAR')}
-                        className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500"
+                        className="mr-2 h-4 w-4 text-blue-600 dark:text-blue-400 focus:ring-blue-500"
                       />
-                      <span className="text-gray-800 font-medium">STAR</span>
-                      <span className="text-xs text-gray-500 ml-1">(Situation, Task, Action, Result)</span>
+                      <span className="text-gray-800 dark:text-slate-200 font-medium">STAR</span>
+                      <span className="text-xs text-gray-500 dark:text-slate-400 ml-1">(Situation, Task, Action, Result)</span>
                     </label>
                     <label className="inline-flex items-center cursor-pointer">
                       <input
                         type="radio"
                         checked={newCardFormat === 'CURL'}
                         onChange={() => setNewCardFormat('CURL')}
-                        className="mr-2 h-4 w-4 text-green-600 focus:ring-green-500"
+                        className="mr-2 h-4 w-4 text-green-600 dark:text-green-400 focus:ring-green-500"
                       />
-                      <span className="text-gray-800 font-medium">CURL</span>
-                      <span className="text-xs text-gray-500 ml-1">(Challenge, Understanding, Response, Lesson)</span>
+                      <span className="text-gray-800 dark:text-slate-200 font-medium">CURL</span>
+                      <span className="text-xs text-gray-500 dark:text-slate-400 ml-1">(Challenge, Understanding, Response, Lesson)</span>
                     </label>
                   </div>
                 </div>
@@ -295,7 +295,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
               <div className="flex justify-end gap-2 mt-6">
                 <button
                   onClick={() => setIsNewCardDialogOpen(false)}
-                  className="px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium transition-colors"
+                  className="px-4 py-2 rounded-md bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-800 dark:text-slate-200 font-medium transition-colors"
                 >
                   Cancel
                 </button>
@@ -314,8 +314,8 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
         {/* Edit Card Dialog */}
         <Dialog.Root open={!!editingCard} onOpenChange={(open) => !open && setEditingCard(null)}>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-            <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg max-w-4xl w-full max-h-[85vh] overflow-auto">
+            <Dialog.Overlay className="fixed inset-0 bg-black/50 dark:bg-black/70" />
+            <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-slate-900 rounded-lg max-w-3xl w-[calc(100%-2rem)] max-h-[85vh] overflow-auto">
               {editingCard && (
                 <CardEditor
                   competencyId={competency.id}

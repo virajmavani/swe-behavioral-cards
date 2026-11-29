@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SWE Behavioral Interview Prep
 
-## Getting Started
+A small web app for preparing behavioral interview stories. Write your stories in the
+STAR or CURL format, organize them by competency, and practice them as flashcards.
+Company presets for Amazon, Google, Meta and Microsoft help you match your stories to
+what each company assesses.
 
-First, run the development server:
+Everything is stored in your browser's local storage. There is no account, backend or
+database.
+
+## Features
+
+- **Story cards in two formats**
+  - **STAR:** Situation, Task, Action, Result
+  - **CURL:** Challenge, Understanding, Response, Lesson
+- **Competency sets**, chosen from a dropdown:
+  - **Default:** Leadership, Teamwork, Problem Solving, Communication, Adaptability
+  - **Amazon:** the 16 Leadership Principles
+  - **Google:** the "Googleyness & Leadership" attributes
+  - **Meta:** the signals assessed in Meta's behavioral interview
+  - **Microsoft:** its culture values and leadership principles
+  - **Your own sets:** create a set by copying any existing one, then add, rename or
+    remove competencies. Each set keeps its own stories.
+- **Flashcard practice:** a full-screen practice mode. The front shows the competency
+  question and your story title; flip it to check your full story. Supports shuffle,
+  filtering by competency, and keyboard controls (Space to flip, ← → to move, Esc to
+  close). Open it for the whole set, one competency, or a single story.
+- **Settings:** turn auto-save on or off, reset the current set to its preset, or reset
+  all data.
+
+## Getting started
+
+Requires Node.js 18.18 or later (20+ recommended).
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command         | What it does                         |
+| --------------- | ------------------------------------ |
+| `npm run dev`   | Start the dev server (Turbopack)     |
+| `npm run build` | Create a production build            |
+| `npm run start` | Serve the production build           |
+| `npm run lint`  | Run ESLint                           |
 
-## Learn More
+## Tech stack
 
-To learn more about Next.js, take a look at the following resources:
+- [Next.js](https://nextjs.org) 15 (App Router) and React 19
+- TypeScript
+- Tailwind CSS 3
+- [Radix UI](https://www.radix-ui.com) primitives (dialog, accordion, tabs, switch)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/
+│   ├── layout.tsx            # Root layout and app-wide state provider
+│   ├── page.tsx              # Main page
+│   └── globals.css
+├── components/
+│   ├── SetSelector.tsx       # Competency set dropdown, new/rename/delete set
+│   ├── CompetencySection.tsx # One competency and its story cards
+│   ├── CompetencyManager.tsx # Add/edit/delete competency dialog
+│   ├── CardEditor.tsx        # STAR/CURL story editor
+│   ├── FlashcardPractice.tsx # Flashcard practice mode
+│   └── Settings.tsx          # Settings dialog
+├── context/
+│   └── AppContext.tsx        # App state, actions, local storage and data migration
+├── data/
+│   └── presets.ts            # Built-in competency sets (Default, Amazon, Google, ...)
+└── types/
+    └── index.ts
+```
 
-## Deploy on Vercel
+### Adding or changing a company preset
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Presets live in [`src/data/presets.ts`](src/data/presets.ts). Add an entry to the
+`presets` array with an `id`, `name`, `summary` and a list of competencies. Users who
+already have saved data get new presets automatically the next time they open the app.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Don't change the IDs of existing competencies. Saved stories are linked to them.
+
+## Data and privacy
+
+Stories are saved under the `behavioral-interview-prep` key in your browser's local
+storage. They never leave your device, so they won't follow you to another browser or
+computer, and clearing site data deletes them. Data saved by older versions of the app
+is moved into the Default set automatically.
+
+## Deployment
+
+The app is deployed on [Netlify](https://www.netlify.com) with the build command
+`npm run build` and publish directory `.next`. Netlify blocks deploys that use a
+Next.js version with known critical vulnerabilities, so keep `next` up to date.

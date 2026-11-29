@@ -12,7 +12,11 @@ interface CardEditorProps {
 }
 
 export default function CardEditor({ competencyId, card, onClose }: CardEditorProps) {
-  const { updateCard } = useApp();
+  const { updateCard, activeSet } = useApp();
+  const otherCompetencies = activeSet.competencies.filter((c) => c.id !== competencyId);
+  const validLinks = (ids: string[] | undefined) =>
+    (ids ?? []).filter((id) => otherCompetencies.some((c) => c.id === id));
+  const [links, setLinks] = useState<string[]>(() => validLinks(card.linkedCompetencyIds));
   const [title, setTitle] = useState(card.title);
   const [format, setFormat] = useState<CardFormat>(card.format);
   const [content, setContent] = useState(card.content);
@@ -21,7 +25,13 @@ export default function CardEditor({ competencyId, card, onClose }: CardEditorPr
     setTitle(card.title);
     setFormat(card.format);
     setContent(card.content);
+    setLinks(validLinks(card.linkedCompetencyIds));
+    // validLinks only depends on the set's competencies, which can't change while editing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card]);
+
+  const toggleLink = (id: string) =>
+    setLinks((prev) => (prev.includes(id) ? prev.filter((l) => l !== id) : [...prev, id]));
 
   const handleSave = () => {
     updateCard(competencyId, {
@@ -29,6 +39,7 @@ export default function CardEditor({ competencyId, card, onClose }: CardEditorPr
       title,
       format,
       content,
+      linkedCompetencyIds: links.length ? links : undefined,
     });
     onClose();
   };
@@ -99,6 +110,38 @@ export default function CardEditor({ competencyId, card, onClose }: CardEditorPr
             </label>
           </div>
         </div>
+
+        {otherCompetencies.length > 0 && (
+          <div>
+            <p className="block text-sm font-semibold mb-1 text-gray-700 dark:text-slate-300" id="linkLabel">
+              Also use this story for
+            </p>
+            <p className="text-xs text-gray-600 dark:text-slate-400 mb-2">
+              The story stays here and also shows under the competencies you pick. Editing it anywhere changes it everywhere.
+            </p>
+            <div className="flex flex-wrap gap-2" role="group" aria-labelledby="linkLabel">
+              {otherCompetencies.map((c) => {
+                const selected = links.includes(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => toggleLink(c.id)}
+                    className={`px-3 py-1 rounded-full text-sm font-medium border transition-colors ${
+                      selected
+                        ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
+                        : 'bg-white text-gray-700 border-gray-300 hover:border-blue-400 hover:text-blue-700 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-600 dark:hover:border-blue-500 dark:hover:text-blue-300'
+                    }`}
+                  >
+                    {selected && <span aria-hidden="true">✓ </span>}
+                    {c.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <Tabs.Root
           defaultValue={format}

@@ -7,6 +7,7 @@ import { Card, Competency, CardFormat } from '@/types';
 import { useApp } from '@/context/AppContext';
 import CardEditor from './CardEditor';
 import type { PracticeStart } from './FlashcardPractice';
+import { linkedNames, storiesFor } from '@/lib/stories';
 
 interface CompetencySectionProps {
   competency: Competency;
@@ -15,11 +16,13 @@ interface CompetencySectionProps {
 }
 
 export default function CompetencySection({ competency, onEdit, onPractice }: CompetencySectionProps) {
-  const { addCard, deleteCard } = useApp();
+  const { activeSet, addCard, deleteCard, unlinkCard } = useApp();
+  // Own stories first, then stories linked here from other competencies.
+  const stories = storiesFor(activeSet, competency);
   const [isNewCardDialogOpen, setIsNewCardDialogOpen] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState('');
   const [newCardFormat, setNewCardFormat] = useState<CardFormat>('STAR');
-  const [editingCard, setEditingCard] = useState<Card | null>(null);
+  const [editingCard, setEditingCard] = useState<{ card: Card; homeId: string } | null>(null);
 
   const handleAddCard = () => {
     if (newCardTitle.trim()) {
@@ -68,7 +71,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
               </div>
             )}
             <span className="text-sm font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">
-              {competency.cards.length} {competency.cards.length === 1 ? 'card' : 'cards'}
+              {stories.length} {stories.length === 1 ? 'card' : 'cards'}
             </span>
             <svg
               width="20"
@@ -113,7 +116,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
             </svg>
             Add New Card
           </button>
-          {onPractice && competency.cards.length > 0 && (
+          {onPractice && stories.length > 0 && (
             <button
               onClick={() => onPractice({ competencyId: competency.id })}
               className="px-4 py-2 bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 rounded-md hover:bg-indigo-50 dark:hover:bg-indigo-950/50 flex items-center font-medium"
@@ -127,17 +130,17 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
           )}
         </div>
 
-        {competency.cards.length === 0 ? (
+        {stories.length === 0 ? (
           <p className="text-gray-700 dark:text-slate-300 text-center py-6 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-dashed border-gray-300 dark:border-slate-600 font-medium">
             No cards yet. Add your first card to get started!
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {competency.cards.map((card) => (
+            {stories.map(({ card, home, linked }) => (
               <div
-                key={card.id}
+                key={`${home.id}:${card.id}`}
                 className="border border-gray-200 dark:border-slate-700 rounded-lg p-4 hover:shadow-lg transition-all cursor-pointer bg-white dark:bg-slate-900 hover:border-blue-300 dark:hover:border-blue-700"
-                onClick={() => setEditingCard(card)}
+                onClick={() => setEditingCard({ card, homeId: home.id })}
               >
                 <div className="flex justify-between items-start mb-3">
                   <h4 className="font-semibold text-gray-800 dark:text-slate-200">{card.title}</h4>
@@ -165,34 +168,67 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                         </svg>
                       </button>
                     )}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (confirm('Are you sure you want to delete this card?')) {
-                          deleteCard(competency.id, card.id);
-                        }
-                      }}
-                      className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 p-1 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-full"
-                      aria-label="Delete card"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
+                    {linked ? (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (confirm(`Remove this story from ${competency.name}? It stays in ${home.name}.`)) {
+                            unlinkCard(home.id, card.id, competency.id);
+                          }
+                        }}
+                        className="text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200 p-1 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full"
+                        aria-label={`Remove from ${competency.name}`}
+                        title={`Remove from ${competency.name}`}
                       >
-                        <path
-                          d="M3 6H17M7 6V4C7 3.46957 7.21071 2.96086 7.58579 2.58579C7.96086 2.21071 8.46957 2 9 2H11C11.5304 2 12.0391 2.21071 12.4142 2.58579C12.7893 2.96086 13 3.46957 13 4V6M8 10V16M12 10V16M4 6V17C4 17.5304 4.21071 18.0391 4.58579 18.4142C4.96086 18.7893 5.46957 19 6 19H14C14.5304 19 15.0391 18.7893 15.4142 18.4142C15.7893 18.0391 16 17.5304 16 17V6H4Z"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const alsoIn = linkedNames(activeSet, card);
+                          const extra = alsoIn.length ? ` It will also be removed from ${alsoIn.join(', ')}.` : '';
+                          if (confirm(`Are you sure you want to delete this card?${extra}`)) {
+                            deleteCard(competency.id, card.id);
+                          }
+                        }}
+                        className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 p-1 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-full"
+                        aria-label="Delete card"
+                        title="Delete card"
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M3 6H17M7 6V4C7 3.46957 7.21071 2.96086 7.58579 2.58579C7.96086 2.21071 8.46957 2 9 2H11C11.5304 2 12.0391 2.21071 12.4142 2.58579C12.7893 2.96086 13 3.46957 13 4V6M8 10V16M12 10V16M4 6V17C4 17.5304 4.21071 18.0391 4.58579 18.4142C4.96086 18.7893 5.46957 19 6 19H14C14.5304 19 15.0391 18.7893 15.4142 18.4142C15.7893 18.0391 16 17.5304 16 17V6H4Z"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {linked ? (
+                  <p className="-mt-1 mb-2 text-xs font-medium text-blue-700 dark:text-blue-300">
+                    Linked from {home.name}
+                  </p>
+                ) : (
+                  linkedNames(activeSet, card).length > 0 && (
+                    <p className="-mt-1 mb-2 text-xs font-medium text-gray-600 dark:text-slate-400">
+                      Also used for: {linkedNames(activeSet, card).join(', ')}
+                    </p>
+                  )
+                )}
                 
                 <div className={`text-sm border-l-2 pl-3 py-1 mb-3 
                   ${card.format === 'STAR' ? 'border-purple-300 dark:border-purple-700' : 'border-green-300 dark:border-green-700'}`}>
@@ -318,8 +354,8 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
             <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-slate-900 rounded-lg max-w-3xl w-[calc(100%-2rem)] max-h-[85vh] overflow-auto">
               {editingCard && (
                 <CardEditor
-                  competencyId={competency.id}
-                  card={editingCard}
+                  competencyId={editingCard.homeId}
+                  card={editingCard.card}
                   onClose={() => setEditingCard(null)}
                 />
               )}

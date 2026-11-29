@@ -68,6 +68,7 @@ interface AppContextType {
   addCompetency: (name: string, description: string) => void;
   updateCompetency: (id: string, name: string, description: string) => void;
   deleteCompetency: (id: string) => void;
+  unlinkCard: (homeCompetencyId: string, cardId: string, competencyId: string) => void;
   setActiveSet: (id: string) => void;
   createSet: (name: string, sourceSetId: string) => void;
   renameSet: (id: string, name: string) => void;
@@ -179,7 +180,37 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const deleteCompetency = (id: string) => {
-    updateActiveCompetencies((comps) => comps.filter((comp) => comp.id !== id));
+    // Also drop links to the deleted competency from stories that live elsewhere.
+    updateActiveCompetencies((comps) =>
+      comps
+        .filter((comp) => comp.id !== id)
+        .map((comp) => ({
+          ...comp,
+          cards: comp.cards.map((card) =>
+            card.linkedCompetencyIds?.includes(id)
+              ? { ...card, linkedCompetencyIds: card.linkedCompetencyIds.filter((l) => l !== id) }
+              : card
+          ),
+        }))
+    );
+  };
+
+  /** Stop showing a story under a linked competency. The story stays in its home competency. */
+  const unlinkCard = (homeCompetencyId: string, cardId: string, competencyId: string) => {
+    updateActiveCompetencies((comps) =>
+      comps.map((comp) =>
+        comp.id === homeCompetencyId
+          ? {
+              ...comp,
+              cards: comp.cards.map((card) =>
+                card.id === cardId
+                  ? { ...card, linkedCompetencyIds: (card.linkedCompetencyIds ?? []).filter((l) => l !== competencyId) }
+                  : card
+              ),
+            }
+          : comp
+      )
+    );
   };
 
   const setActiveSet = (id: string) => {
@@ -261,6 +292,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         addCompetency,
         updateCompetency,
         deleteCompetency,
+        unlinkCard,
         setActiveSet,
         createSet,
         renameSet,

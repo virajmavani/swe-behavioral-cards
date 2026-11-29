@@ -103,12 +103,16 @@ function cleanCard(raw: unknown, counter: { skipped: number }): Card | null {
     const value = str(rawContent[key]);
     if (value !== undefined) content[key] = value;
   }
+  const links = Array.isArray(raw.linkedCompetencyIds)
+    ? [...new Set(raw.linkedCompetencyIds.filter((l): l is string => typeof l === 'string'))]
+    : [];
   const now = Date.now();
   return {
     id: raw.id as string,
     title: raw.title,
     format,
     content,
+    ...(links.length ? { linkedCompetencyIds: links } : {}),
     createdAt: num(raw.createdAt, now),
     updatedAt: num(raw.updatedAt, now),
   };

@@ -14,6 +14,8 @@ export interface Card {
     response?: string;
     lesson?: string;
   };
+  /** Other competencies (in the same set) this story is also used for. Lives under its home competency. */
+  linkedCompetencyIds?: string[];
   createdAt: number;
   updatedAt: number;
 }

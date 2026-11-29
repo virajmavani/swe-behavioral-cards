@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useApp } from '@/context/AppContext';
 import { Card, Competency } from '@/types';
+import { storiesFor } from '@/lib/stories';
 
 export interface PracticeStart {
   /** Limit the deck to one competency; omit for every card in the set. */
@@ -63,14 +64,17 @@ export default function FlashcardPractice({ start, onClose }: FlashcardPracticeP
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
-  // Every card in the active set (or one competency), in page order.
-  const baseDeck: DeckItem[] = useMemo(
-    () =>
-      activeSet.competencies
-        .filter((c) => competencyFilter === 'all' || c.id === competencyFilter)
-        .flatMap((competency) => competency.cards.map((card) => ({ card, competency }))),
-    [activeSet, competencyFilter]
-  );
+  // "All": every story once, under its home competency.
+  // One competency: its own stories plus ones linked to it, asked as that competency.
+  const baseDeck: DeckItem[] = useMemo(() => {
+    if (competencyFilter === 'all') {
+      return activeSet.competencies.flatMap((competency) =>
+        competency.cards.map((card) => ({ card, competency }))
+      );
+    }
+    const competency = activeSet.competencies.find((c) => c.id === competencyFilter);
+    return competency ? storiesFor(activeSet, competency).map(({ card }) => ({ card, competency })) : [];
+  }, [activeSet, competencyFilter]);
 
   // The deck in display order. `order` holds card IDs so edits elsewhere don't reshuffle.
   const deck: DeckItem[] = useMemo(() => {
@@ -149,7 +153,9 @@ export default function FlashcardPractice({ start, onClose }: FlashcardPracticeP
     return () => window.removeEventListener('keydown', onKey);
   }, [open, go]);
 
-  const competenciesWithCards = activeSet.competencies.filter((c) => c.cards.length > 0);
+  const competenciesWithCards = activeSet.competencies
+    .map((c) => ({ competency: c, count: storiesFor(activeSet, c).length }))
+    .filter((x) => x.count > 0);
 
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
@@ -180,9 +186,9 @@ export default function FlashcardPractice({ start, onClose }: FlashcardPracticeP
                     className="h-10 max-w-[12rem] sm:max-w-[16rem] appearance-none pl-3 pr-9 rounded-md bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 font-medium border border-gray-300 dark:border-slate-600 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400"
                   >
                     <option value="all">All competencies</option>
-                    {competenciesWithCards.map((c) => (
+                    {competenciesWithCards.map(({ competency: c, count }) => (
                       <option key={c.id} value={c.id}>
-                        {c.name} ({c.cards.length})
+                        {c.name} ({count})
                       </option>
                     ))}
                   </select>

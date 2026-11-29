@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { useApp, defaultCompetencies as defaultCompetencyList } from '@/context/AppContext';
+import { useApp } from '@/context/AppContext';
+import { getPreset } from '@/data/presets';
 import { Competency } from '@/types';
 
 interface CompetencyManagerProps {
@@ -16,7 +17,10 @@ export default function CompetencyManager({
   onOpenChange, 
   editCompetency = null 
 }: CompetencyManagerProps) {
-  const { addCompetency, updateCompetency, deleteCompetency } = useApp();
+  const { activeSet, addCompetency, updateCompetency, deleteCompetency } = useApp();
+  const presetName = getPreset(activeSet.presetId)?.name ?? 'Default';
+  const isPresetCompetency = (competency: Competency) =>
+    getPreset(activeSet.presetId)?.competencies.some((c) => c.id === competency.id) ?? false;
   const [name, setName] = useState(editCompetency?.name || '');
   const [description, setDescription] = useState(editCompetency?.description || '');
   const [error, setError] = useState('');
@@ -72,9 +76,9 @@ export default function CompetencyManager({
         <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg p-6 max-w-md w-full shadow-xl border border-gray-200">
           <Dialog.Title className="text-xl font-bold mb-4 text-blue-800 border-b pb-2">
             {editCompetency ? 'Edit Competency' : 'Add New Competency'}
-            {editCompetency && isDefaultCompetency(editCompetency) && (
+            {editCompetency && isPresetCompetency(editCompetency) && (
               <span className="ml-2 text-xs font-normal text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
-                Default Competency
+                {presetName} Preset
               </span>
             )}
           </Dialog.Title>
@@ -86,10 +90,10 @@ export default function CompetencyManager({
           )}
           
           <div className="space-y-4">
-            {editCompetency && isDefaultCompetency(editCompetency) && (
+            {editCompetency && isPresetCompetency(editCompetency) && (
               <div className="p-3 bg-blue-50 text-blue-700 rounded-md mb-4 text-sm">
-                <p className="font-medium">This is a default competency</p>
-                <p>You can edit or delete it, but can restore all defaults from Settings.</p>
+                <p className="font-medium">This competency comes from the {presetName} preset</p>
+                <p>You can edit or delete it, and restore the preset from Settings.</p>
               </div>
             )}
             
@@ -158,6 +162,3 @@ export default function CompetencyManager({
 }
 
 // Helper function to check if competency is one of the default ones
-const isDefaultCompetency = (competency: Competency) => {
-  return defaultCompetencyList.some(dc => dc.id === competency.id);
-};

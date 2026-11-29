@@ -25,8 +25,18 @@ export interface Competency {
   cards: Card[];
 }
 
-export interface AppState {
+export interface CompetencySet {
+  id: string;
+  name: string;
+  /** Built-in sets have isPreset=true; custom sets were copied from presetId. */
+  presetId: string;
+  isPreset: boolean;
   competencies: Competency[];
+}
+
+export interface AppState {
+  sets: CompetencySet[];
+  activeSetId: string;
   settings: {
     autoSave: boolean;
   };

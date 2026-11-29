@@ -1,108 +1,125 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { AppState, Card, Competency, CardFormat } from '@/types';
+import { AppState, Card, Competency, CardFormat, CompetencySet } from '@/types';
+import { presets, getPreset } from '@/data/presets';
 
-// Default competencies
-export const defaultCompetencies: Competency[] = [
-  {
-    id: 'leadership',
-    name: 'Leadership',
-    description: 'Demonstrating leadership qualities and taking initiative',
-    cards: [],
-  },
-  {
-    id: 'teamwork',
-    name: 'Teamwork',
-    description: 'Working effectively with others to achieve common goals',
-    cards: [],
-  },
-  {
-    id: 'problem-solving',
-    name: 'Problem Solving',
-    description: 'Analyzing issues and creating effective solutions',
-    cards: [],
-  },
-  {
-    id: 'communication',
-    name: 'Communication',
-    description: 'Clearly conveying information and ideas',
-    cards: [],
-  },
-  {
-    id: 'adaptability',
-    name: 'Adaptability',
-    description: 'Responding positively to change and uncertainty',
-    cards: [],
-  },
-];
+const competenciesFromPreset = (presetId: string): Competency[] =>
+  (getPreset(presetId)?.competencies ?? []).map((c) => ({ ...c, cards: [] }));
 
-const defaultState: AppState = {
-  competencies: defaultCompetencies,
+const presetSet = (presetId: string): CompetencySet => ({
+  id: presetId,
+  name: getPreset(presetId)?.name ?? presetId,
+  presetId,
+  isPreset: true,
+  competencies: competenciesFromPreset(presetId),
+});
+
+const buildDefaultState = (): AppState => ({
+  sets: presets.map((p) => presetSet(p.id)),
+  activeSetId: 'default',
   settings: {
     autoSave: true,
   },
+});
+
+const generateId = () =>
+  Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+
+/**
+ * Bring saved data up to the current shape:
+ * - Old saves ({ competencies, settings }) become the Default set, cards kept.
+ * - Built-in sets added since the data was saved are appended.
+ */
+const migrateState = (saved: unknown): AppState => {
+  const base = buildDefaultState();
+  if (!saved || typeof saved !== 'object') return base;
+  const data = saved as Partial<AppState> & { competencies?: Competency[] };
+
+  let sets: CompetencySet[];
+  if (Array.isArray(data.sets)) {
+    sets = data.sets;
+  } else if (Array.isArray(data.competencies)) {
+    sets = [{ ...presetSet('default'), competencies: data.competencies }];
+  } else {
+    sets = [];
+  }
+
+  for (const preset of presets) {
+    if (!sets.some((s) => s.isPreset && s.presetId === preset.id)) {
+      sets.push(presetSet(preset.id));
+    }
+  }
+
+  const activeSetId =
+    data.activeSetId && sets.some((s) => s.id === data.activeSetId) ? data.activeSetId : 'default';
+
+  return { sets, activeSetId, settings: { ...base.settings, ...data.settings } };
 };
 
 const LOCAL_STORAGE_KEY = 'behavioral-interview-prep';
 
 interface AppContextType {
   state: AppState;
+  activeSet: CompetencySet;
   addCard: (competencyId: string, title: string, format: CardFormat) => void;
   updateCard: (competencyId: string, card: Card) => void;
   deleteCard: (competencyId: string, cardId: string) => void;
   addCompetency: (name: string, description: string) => void;
   updateCompetency: (id: string, name: string, description: string) => void;
   deleteCompetency: (id: string) => void;
+  setActiveSet: (id: string) => void;
+  createSet: (name: string, sourceSetId: string) => void;
+  renameSet: (id: string, name: string) => void;
+  deleteSet: (id: string) => void;
   updateSettings: (settings: AppState['settings']) => void;
   resetData: () => void;
-  resetToDefaultCompetencies: () => void;
+  resetActiveSet: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: React.ReactNode }) => {
-  const [state, setState] = useState<AppState>(defaultState);
+  const [state, setState] = useState<AppState>(buildDefaultState);
   const [isInitialized, setIsInitialized] = useState(false);
 
   // Load data from localStorage - only run on client side
   useEffect(() => {
-    // This ensures the code only runs in the browser, not during server-side rendering
-    if (typeof window !== 'undefined') {
-      try {
-        const savedState = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (savedState) {
-          setState(JSON.parse(savedState));
-        }
-      } catch (error) {
-        console.error('Failed to load data from localStorage:', error);
-      } finally {
-        setIsInitialized(true);
+    try {
+      const savedState = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (savedState) {
+        setState(migrateState(JSON.parse(savedState)));
       }
+    } catch (error) {
+      console.error('Failed to load data from localStorage:', error);
+    } finally {
+      setIsInitialized(true);
     }
   }, []);
 
-  // Save data to localStorage when state changes - only run on client side
+  // Save data to localStorage when state changes
   useEffect(() => {
-    // Only run when initialized and in browser environment
-    if (isInitialized && typeof window !== 'undefined') {
-      if (!state.settings.autoSave) return;
-      
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
-      } catch (error) {
-        console.error('Failed to save data to localStorage:', error);
-      }
+    if (!isInitialized || !state.settings.autoSave) return;
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      console.error('Failed to save data to localStorage:', error);
     }
   }, [state, isInitialized]);
 
+  const activeSet = state.sets.find((s) => s.id === state.activeSetId) ?? state.sets[0];
+
+  /** Apply a change to the competencies of the active set only. */
+  const updateActiveCompetencies = (fn: (competencies: Competency[]) => Competency[]) => {
+    setState((prev) => ({
+      ...prev,
+      sets: prev.sets.map((set) =>
+        set.id === prev.activeSetId ? { ...set, competencies: fn(set.competencies) } : set
+      ),
+    }));
+  };
+
   const addCard = (competencyId: string, title: string, format: CardFormat) => {
-    // Use a safer ID generation method that works on both server and client
-    const generateId = () => {
-      return Math.random().toString(36).substring(2, 15) + 
-             Math.random().toString(36).substring(2, 15);
-    };
-    
     const newCard: Card = {
       id: generateId(),
       title,
@@ -111,99 +128,117 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
-
-    setState((prev) => ({
-      ...prev,
-      competencies: prev.competencies.map((comp) =>
-        comp.id === competencyId
-          ? { ...comp, cards: [...comp.cards, newCard] }
-          : comp
-      ),
-    }));
+    updateActiveCompetencies((comps) =>
+      comps.map((comp) =>
+        comp.id === competencyId ? { ...comp, cards: [...comp.cards, newCard] } : comp
+      )
+    );
   };
 
   const updateCard = (competencyId: string, updatedCard: Card) => {
-    setState((prev) => ({
-      ...prev,
-      competencies: prev.competencies.map((comp) =>
+    updateActiveCompetencies((comps) =>
+      comps.map((comp) =>
         comp.id === competencyId
           ? {
               ...comp,
               cards: comp.cards.map((card) =>
-                card.id === updatedCard.id
-                  ? { ...updatedCard, updatedAt: Date.now() }
-                  : card
+                card.id === updatedCard.id ? { ...updatedCard, updatedAt: Date.now() } : card
               ),
             }
           : comp
-      ),
-    }));
+      )
+    );
   };
 
   const deleteCard = (competencyId: string, cardId: string) => {
-    setState((prev) => ({
-      ...prev,
-      competencies: prev.competencies.map((comp) =>
+    updateActiveCompetencies((comps) =>
+      comps.map((comp) =>
         comp.id === competencyId
           ? { ...comp, cards: comp.cards.filter((card) => card.id !== cardId) }
           : comp
-      ),
-    }));
+      )
+    );
   };
 
   const addCompetency = (name: string, description: string) => {
-    // Create a slug-like ID but with a timestamp to ensure uniqueness
-    const generateId = () => {
-      return name.toLowerCase().replace(/\s+/g, '-') + 
-             '-' + Date.now().toString().substring(8);
-    };
-    
     const newCompetency: Competency = {
-      id: generateId(),
+      id: name.toLowerCase().replace(/\s+/g, '-') + '-' + Date.now().toString().substring(8),
       name,
       description,
       cards: [],
     };
-
-    setState((prev) => ({
-      ...prev,
-      competencies: [...prev.competencies, newCompetency],
-    }));
+    updateActiveCompetencies((comps) => [...comps, newCompetency]);
   };
 
   const updateCompetency = (id: string, name: string, description: string) => {
-    setState((prev) => ({
-      ...prev,
-      competencies: prev.competencies.map((comp) =>
-        comp.id === id
-          ? { ...comp, name, description }
-          : comp
-      ),
-    }));
+    updateActiveCompetencies((comps) =>
+      comps.map((comp) => (comp.id === id ? { ...comp, name, description } : comp))
+    );
   };
 
   const deleteCompetency = (id: string) => {
+    updateActiveCompetencies((comps) => comps.filter((comp) => comp.id !== id));
+  };
+
+  const setActiveSet = (id: string) => {
+    setState((prev) => ({ ...prev, activeSetId: id }));
+  };
+
+  /** Create a custom set that starts with a copy of another set's competencies (no cards). */
+  const createSet = (name: string, sourceSetId: string) => {
+    const id = 'custom-' + generateId();
+    setState((prev) => {
+      const source = prev.sets.find((s) => s.id === sourceSetId);
+      const newSet: CompetencySet = {
+        id,
+        name,
+        presetId: source?.presetId ?? 'default',
+        isPreset: false,
+        competencies: (source?.competencies ?? competenciesFromPreset('default')).map((c) => ({
+          id: c.id,
+          name: c.name,
+          description: c.description,
+          cards: [],
+        })),
+      };
+      return { ...prev, sets: [...prev.sets, newSet], activeSetId: id };
+    });
+  };
+
+  const renameSet = (id: string, name: string) => {
     setState((prev) => ({
       ...prev,
-      competencies: prev.competencies.filter((comp) => comp.id !== id),
+      sets: prev.sets.map((s) => (s.id === id && !s.isPreset ? { ...s, name } : s)),
     }));
+  };
+
+  const deleteSet = (id: string) => {
+    setState((prev) => {
+      const target = prev.sets.find((s) => s.id === id);
+      if (!target || target.isPreset) return prev;
+      return {
+        ...prev,
+        sets: prev.sets.filter((s) => s.id !== id),
+        activeSetId: prev.activeSetId === id ? 'default' : prev.activeSetId,
+      };
+    });
   };
 
   const updateSettings = (settings: AppState['settings']) => {
-    setState((prev) => ({
-      ...prev,
-      settings,
-    }));
+    setState((prev) => ({ ...prev, settings }));
   };
 
   const resetData = () => {
-    setState(defaultState);
+    setState(buildDefaultState());
   };
 
-  const resetToDefaultCompetencies = () => {
-    setState(prev => ({
+  /** Restore the active set's competencies to its preset template. Cards are removed. */
+  const resetActiveSet = () => {
+    setState((prev) => ({
       ...prev,
-      competencies: defaultCompetencies
+      sets: prev.sets.map((s) =>
+        s.id === prev.activeSetId ? { ...s, competencies: competenciesFromPreset(s.presetId) } : s
+      ),
     }));
   };
 
@@ -211,15 +246,20 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     <AppContext.Provider
       value={{
         state,
+        activeSet,
         addCard,
         updateCard,
         deleteCard,
         addCompetency,
         updateCompetency,
         deleteCompetency,
+        setActiveSet,
+        createSet,
+        renameSet,
+        deleteSet,
         updateSettings,
         resetData,
-        resetToDefaultCompetencies,
+        resetActiveSet,
       }}
     >
       {children}

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Switch from '@radix-ui/react-switch';
 import { useApp } from '@/context/AppContext';
+import { getPreset } from '@/data/presets';
 
 interface SettingsProps {
   open: boolean;
@@ -11,7 +12,8 @@ interface SettingsProps {
 }
 
 export default function Settings({ open, onOpenChange }: SettingsProps) {
-  const { state, updateSettings, resetData, resetToDefaultCompetencies } = useApp();
+  const { state, activeSet, updateSettings, resetData, resetActiveSet } = useApp();
+  const presetName = getPreset(activeSet.presetId)?.name ?? 'Default';
   // Track client-side rendering to avoid hydration mismatch
   const [isClient, setIsClient] = useState(false);
   
@@ -40,7 +42,7 @@ export default function Settings({ open, onOpenChange }: SettingsProps) {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
         <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg p-6 max-w-md w-full">
-          <Dialog.Title className="text-lg font-semibold mb-4">
+          <Dialog.Title className="text-lg font-semibold mb-4 text-gray-900">
             Settings
           </Dialog.Title>
           
@@ -74,13 +76,13 @@ export default function Settings({ open, onOpenChange }: SettingsProps) {
                 </button>
                 <button
                   onClick={() => {
-                    if (confirm('Are you sure you want to reset to default competencies? This will delete any custom competencies and reset the defaults.')) {
-                      resetToDefaultCompetencies();
+                    if (confirm(`Reset "${activeSet.name}" to the ${presetName} preset competencies? Custom competencies and all cards in this set will be deleted.`)) {
+                      resetActiveSet();
                     }
                   }}
                   className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
                 >
-                  Reset to Default Competencies
+                  Reset &quot;{activeSet.name}&quot; to {presetName} Preset
                 </button>
               </div>
             </div>
@@ -88,8 +90,8 @@ export default function Settings({ open, onOpenChange }: SettingsProps) {
             <div>
               <h3 className="font-semibold text-gray-800 mb-2">Competency Management</h3>
               <div className="text-sm text-gray-700 bg-gray-50 p-3 rounded-md space-y-2">
-                <p>You can now add, edit, or delete any competencies using the main interface.</p>
-                <p>Use the &quot;Reset to Default Competencies&quot; button to restore the original set.</p>
+                <p>Pick a company preset or one of your own sets from the dropdown. Each set keeps its own competencies and cards.</p>
+                <p>Use &quot;New Set&quot; to make your own set, starting from any existing set. The reset button above restores the current set to the preset it came from.</p>
               </div>
             </div>
             
@@ -129,7 +131,7 @@ export default function Settings({ open, onOpenChange }: SettingsProps) {
           <div className="flex justify-end mt-6">
             <button
               onClick={() => onOpenChange(false)}
-              className="px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300"
+              className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300"
             >
               Close
             </button>

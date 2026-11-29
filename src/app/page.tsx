@@ -7,9 +7,10 @@ import { Competency } from "@/types";
 import CompetencySection from "@/components/CompetencySection";
 import CompetencyManager from "@/components/CompetencyManager";
 import Settings from "@/components/Settings";
+import SetSelector from "@/components/SetSelector";
 
 export default function Home() {
-  const { state } = useApp();
+  const { activeSet } = useApp();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isCompetencyManagerOpen, setIsCompetencyManagerOpen] = useState(false);
   const [editingCompetency, setEditingCompetency] = useState<Competency | null>(null);
@@ -64,8 +65,10 @@ export default function Home() {
       </header>
 
       <main>
+        <SetSelector />
+
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-gray-800">Competencies</h2>
+          <h2 className="text-xl font-bold text-gray-800">{activeSet.name} Competencies</h2>
           <button
             onClick={() => {
               setEditingCompetency(null);
@@ -94,11 +97,12 @@ export default function Home() {
         </div>
         
         <Accordion.Root
+          key={activeSet.id}
           type="multiple"
-          defaultValue={[state.competencies[0]?.id]}
+          defaultValue={[activeSet.competencies[0]?.id]}
           className="space-y-4"
         >
-          {state.competencies.map((competency) => (
+          {activeSet.competencies.map((competency) => (
             <CompetencySection 
               key={competency.id} 
               competency={competency} 
@@ -110,7 +114,7 @@ export default function Home() {
           ))}
         </Accordion.Root>
         
-        {state.competencies.length === 0 && (
+        {activeSet.competencies.length === 0 && (
           <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
             <p className="text-gray-700 font-medium mb-4">No competencies available. Add your first competency to get started!</p>
             <button

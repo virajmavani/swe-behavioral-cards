@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Switch from '@radix-ui/react-switch';
 import { useApp } from '@/context/AppContext';
 import { getPreset } from '@/data/presets';
 import { ThemeSelect } from './ThemeToggle';
+import { BackupError, downloadBackup, getLastBackupDate, parseBackupFile } from '@/lib/backup';
 
 interface SettingsProps {
   open: boolean;
@@ -13,15 +14,68 @@ interface SettingsProps {
 }
 
 export default function Settings({ open, onOpenChange }: SettingsProps) {
-  const { state, activeSet, updateSettings, resetData, resetActiveSet } = useApp();
+  const { state, activeSet, updateSettings, resetData, resetActiveSet, importData } = useApp();
   const presetName = getPreset(activeSet.presetId)?.name ?? 'Default';
   // Track client-side rendering to avoid hydration mismatch
   const [isClient, setIsClient] = useState(false);
   
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [lastBackup, setLastBackup] = useState<Date | null>(null);
+  const [backupMessage, setBackupMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+
   // Set client-side flag after component mounts
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  // Refresh the "last backup" date and clear old messages each time Settings opens.
+  useEffect(() => {
+    if (open) {
+      setLastBackup(getLastBackupDate());
+      setBackupMessage(null);
+    }
+  }, [open]);
+
+  const storyCount = state.sets.reduce(
+    (n, set) => n + set.competencies.reduce((m, c) => m + c.cards.length, 0),
+    0
+  );
+
+  const handleDownloadBackup = () => {
+    downloadBackup(state);
+    setLastBackup(getLastBackupDate());
+    setBackupMessage({ kind: 'success', text: `Backup downloaded with ${storyCount} ${storyCount === 1 ? 'story' : 'stories'}.` });
+  };
+
+  const handleRestoreFile = async (file: File | undefined) => {
+    if (!file) return;
+    setBackupMessage(null);
+    try {
+      const backup = await parseBackupFile(file);
+      const from = backup.exportedAt ? ` from ${backup.exportedAt.toLocaleString()}` : '';
+      const skipped = backup.skipped
+        ? `\n\n${backup.skipped} damaged ${backup.skipped === 1 ? 'entry' : 'entries'} in the file will be left out.`
+        : '';
+      const ok = confirm(
+        `Restore this backup${from}?\n\nIt has ${backup.setCount} ${backup.setCount === 1 ? 'set' : 'sets'} and ${backup.storyCount} ${backup.storyCount === 1 ? 'story' : 'stories'}. ` +
+          `It will replace all the sets and stories in this browser (${storyCount} ${storyCount === 1 ? 'story' : 'stories'} now). ` +
+          `Download a backup first if you might need your current data.${skipped}`
+      );
+      if (!ok) return;
+      importData(backup.data);
+      setBackupMessage({
+        kind: 'success',
+        text: `Restored ${backup.storyCount} ${backup.storyCount === 1 ? 'story' : 'stories'} from the backup.`,
+      });
+    } catch (error) {
+      setBackupMessage({
+        kind: 'error',
+        text: error instanceof BackupError ? error.message : "Couldn't read that file. Choose a backup downloaded from this app.",
+      });
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const handleAutoSaveChange = (checked: boolean) => {
     updateSettings({ ...state.settings, autoSave: checked });
@@ -74,6 +128,50 @@ export default function Settings({ open, onOpenChange }: SettingsProps) {
               )}
             </div>
             
+            <div>
+              <h3 className="font-semibold text-gray-800 dark:text-slate-200 mb-1">Backup</h3>
+              <p className="text-sm text-gray-700 dark:text-slate-300 mb-1">
+                Your stories are only stored in this browser. Download a backup to keep them safe or move them to another device.
+              </p>
+              <p className="text-sm text-gray-600 dark:text-slate-400 mb-3">
+                Last backup: {lastBackup ? lastBackup.toLocaleString() : 'never'}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={handleDownloadBackup}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium"
+                >
+                  Download Backup
+                </button>
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="px-4 py-2 bg-white text-blue-700 border border-blue-300 rounded-md hover:bg-blue-50 font-medium dark:bg-slate-900 dark:text-blue-300 dark:border-blue-800 dark:hover:bg-blue-950/40"
+                >
+                  Restore from File
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  aria-label="Choose a backup file to restore"
+                  onChange={(e) => handleRestoreFile(e.target.files?.[0])}
+                />
+              </div>
+              {backupMessage && (
+                <p
+                  role={backupMessage.kind === 'error' ? 'alert' : 'status'}
+                  className={`mt-3 text-sm rounded-md px-3 py-2 ${
+                    backupMessage.kind === 'error'
+                      ? 'bg-red-50 text-red-700 border border-red-300 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800'
+                      : 'bg-green-50 text-green-800 border border-green-300 dark:bg-green-950/40 dark:text-green-200 dark:border-green-800'
+                  }`}
+                >
+                  {backupMessage.text}
+                </p>
+              )}
+            </div>
+
             <div>
               <h3 className="font-semibold text-gray-800 dark:text-slate-200 mb-2">Data Management</h3>
               <div className="flex flex-col gap-2">

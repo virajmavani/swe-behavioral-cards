@@ -31,7 +31,7 @@ const generateId = () =>
  * - Old saves ({ competencies, settings }) become the Default set, cards kept.
  * - Built-in sets added since the data was saved are appended.
  */
-const migrateState = (saved: unknown): AppState => {
+export const migrateState = (saved: unknown): AppState => {
   const base = buildDefaultState();
   if (!saved || typeof saved !== 'object') return base;
   const data = saved as Partial<AppState> & { competencies?: Competency[] };
@@ -74,6 +74,8 @@ interface AppContextType {
   deleteSet: (id: string) => void;
   updateSettings: (settings: AppState['settings']) => void;
   resetData: () => void;
+  /** Replace all sets and stories with an imported backup (already sanitized). Keeps current settings. */
+  importData: (data: unknown) => void;
   resetActiveSet: () => void;
 }
 
@@ -228,6 +230,12 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setState((prev) => ({ ...prev, settings }));
   };
 
+  // Settings (e.g. auto-save) belong to this device, so keep them rather than
+  // taking whatever the backup had.
+  const importData = (data: unknown) => {
+    setState((prev) => ({ ...migrateState(data), settings: prev.settings }));
+  };
+
   const resetData = () => {
     setState(buildDefaultState());
   };
@@ -259,6 +267,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         deleteSet,
         updateSettings,
         resetData,
+        importData,
         resetActiveSet,
       }}
     >

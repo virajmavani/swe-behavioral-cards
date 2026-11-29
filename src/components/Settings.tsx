@@ -89,7 +89,7 @@ export default function Settings({ open, onOpenChange }: SettingsProps) {
               <h3 className="font-semibold text-gray-800 mb-2">Competency Management</h3>
               <div className="text-sm text-gray-700 bg-gray-50 p-3 rounded-md space-y-2">
                 <p>You can now add, edit, or delete any competencies using the main interface.</p>
-                <p>Use the "Reset to Default Competencies" button to restore the original set.</p>
+                <p>Use the &quot;Reset to Default Competencies&quot; button to restore the original set.</p>
               </div>
             </div>
             

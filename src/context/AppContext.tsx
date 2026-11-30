@@ -69,6 +69,8 @@ interface AppContextType {
   updateCompetency: (id: string, name: string, description: string) => void;
   deleteCompetency: (id: string) => void;
   unlinkCard: (homeCompetencyId: string, cardId: string, competencyId: string) => void;
+  /** Move a story to another competency in the active set. Links are kept. */
+  moveCard: (fromCompetencyId: string, cardId: string, toCompetencyId: string) => void;
   setActiveSet: (id: string) => void;
   createSet: (name: string, sourceSetId: string) => void;
   renameSet: (id: string, name: string) => void;
@@ -213,6 +215,26 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     );
   };
 
+  const moveCard = (fromCompetencyId: string, cardId: string, toCompetencyId: string) => {
+    if (fromCompetencyId === toCompetencyId) return;
+    updateActiveCompetencies((comps) => {
+      const card = comps.find((c) => c.id === fromCompetencyId)?.cards.find((c) => c.id === cardId);
+      if (!card || !comps.some((c) => c.id === toCompetencyId)) return comps;
+      // A story can't be linked to its own home, so drop that link if it had one.
+      const links = (card.linkedCompetencyIds ?? []).filter((l) => l !== toCompetencyId);
+      const moved: Card = { ...card, linkedCompetencyIds: links.length ? links : undefined };
+      return comps.map((comp) => {
+        if (comp.id === fromCompetencyId) {
+          return { ...comp, cards: comp.cards.filter((c) => c.id !== cardId) };
+        }
+        if (comp.id === toCompetencyId) {
+          return { ...comp, cards: [...comp.cards.filter((c) => c.id !== cardId), moved] };
+        }
+        return comp;
+      });
+    });
+  };
+
   const setActiveSet = (id: string) => {
     setState((prev) => ({ ...prev, activeSetId: id }));
   };
@@ -293,6 +315,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         updateCompetency,
         deleteCompetency,
         unlinkCard,
+        moveCard,
         setActiveSet,
         createSet,
         renameSet,

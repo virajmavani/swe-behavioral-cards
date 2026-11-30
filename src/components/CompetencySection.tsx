@@ -16,13 +16,15 @@ interface CompetencySectionProps {
 }
 
 export default function CompetencySection({ competency, onEdit, onPractice }: CompetencySectionProps) {
-  const { activeSet, addCard, deleteCard, unlinkCard } = useApp();
+  const { activeSet, addCard, deleteCard, unlinkCard, moveCard } = useApp();
   // Own stories first, then stories linked here from other competencies.
   const stories = storiesFor(activeSet, competency);
   const [isNewCardDialogOpen, setIsNewCardDialogOpen] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState('');
   const [newCardFormat, setNewCardFormat] = useState<CardFormat>('STAR');
   const [editingCard, setEditingCard] = useState<{ card: Card; homeId: string } | null>(null);
+  const [movingCard, setMovingCard] = useState<Card | null>(null);
+  const moveTargets = activeSet.competencies.filter((c) => c.id !== competency.id);
 
   const handleAddCard = () => {
     if (newCardTitle.trim()) {
@@ -165,6 +167,21 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                           <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    )}
+                    {!linked && moveTargets.length > 0 && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMovingCard(card);
+                        }}
+                        className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 p-1 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-full"
+                        aria-label="Move to another competency"
+                        title="Move to another competency"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" />
                         </svg>
                       </button>
                     )}
@@ -342,6 +359,44 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
                 >
                   Add Card
                 </button>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+
+        {/* Move Card Dialog */}
+        <Dialog.Root open={!!movingCard} onOpenChange={(open) => !open && setMovingCard(null)}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 bg-black/50 dark:bg-black/70" />
+            <Dialog.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-slate-900 rounded-lg p-6 max-w-md w-[calc(100%-2rem)] max-h-[85vh] overflow-auto shadow-xl border border-gray-200 dark:border-slate-700">
+              <Dialog.Title className="text-xl font-bold mb-1 text-blue-800 dark:text-blue-200">
+                Move story
+              </Dialog.Title>
+              <Dialog.Description className="text-sm text-gray-700 dark:text-slate-300 mb-4">
+                Move &ldquo;{movingCard?.title}&rdquo; from {competency.name} to:
+              </Dialog.Description>
+              <ul className="space-y-2">
+                {moveTargets.map((target) => (
+                  <li key={target.id}>
+                    <button
+                      onClick={() => {
+                        if (movingCard) moveCard(competency.id, movingCard.id, target.id);
+                        setMovingCard(null);
+                      }}
+                      className="w-full text-left px-4 py-2.5 rounded-md border border-gray-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-gray-800 dark:text-slate-200 font-medium transition-colors"
+                    >
+                      {target.name}
+                      {movingCard?.linkedCompetencyIds?.includes(target.id) && (
+                        <span className="ml-2 text-xs font-normal text-gray-600 dark:text-slate-400">(already linked)</span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex justify-end mt-5">
+                <Dialog.Close className="px-4 py-2 rounded-md bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-800 dark:text-slate-200 font-medium transition-colors">
+                  Cancel
+                </Dialog.Close>
               </div>
             </Dialog.Content>
           </Dialog.Portal>

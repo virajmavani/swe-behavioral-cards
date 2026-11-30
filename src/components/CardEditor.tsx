@@ -12,10 +12,12 @@ interface CardEditorProps {
 }
 
 export default function CardEditor({ competencyId, card, onClose }: CardEditorProps) {
-  const { updateCard, activeSet } = useApp();
-  const otherCompetencies = activeSet.competencies.filter((c) => c.id !== competencyId);
+  const { updateCard, moveCard, activeSet } = useApp();
+  // The competency the story lives in. Changing it moves the story on save.
+  const [homeId, setHomeId] = useState(competencyId);
+  const otherCompetencies = activeSet.competencies.filter((c) => c.id !== homeId);
   const validLinks = (ids: string[] | undefined) =>
-    (ids ?? []).filter((id) => otherCompetencies.some((c) => c.id === id));
+    (ids ?? []).filter((id) => id !== competencyId && activeSet.competencies.some((c) => c.id === id));
   const [links, setLinks] = useState<string[]>(() => validLinks(card.linkedCompetencyIds));
   const [title, setTitle] = useState(card.title);
   const [format, setFormat] = useState<CardFormat>(card.format);
@@ -26,9 +28,15 @@ export default function CardEditor({ competencyId, card, onClose }: CardEditorPr
     setFormat(card.format);
     setContent(card.content);
     setLinks(validLinks(card.linkedCompetencyIds));
+    setHomeId(competencyId);
     // validLinks only depends on the set's competencies, which can't change while editing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card]);
+  }, [card, competencyId]);
+
+  const changeHome = (id: string) => {
+    setHomeId(id);
+    setLinks((prev) => prev.filter((l) => l !== id));
+  };
 
   const toggleLink = (id: string) =>
     setLinks((prev) => (prev.includes(id) ? prev.filter((l) => l !== id) : [...prev, id]));
@@ -41,6 +49,7 @@ export default function CardEditor({ competencyId, card, onClose }: CardEditorPr
       content,
       linkedCompetencyIds: links.length ? links : undefined,
     });
+    if (homeId !== competencyId) moveCard(competencyId, card.id, homeId);
     onClose();
   };
 
@@ -110,6 +119,34 @@ export default function CardEditor({ competencyId, card, onClose }: CardEditorPr
             </label>
           </div>
         </div>
+
+        {activeSet.competencies.length > 1 && (
+          <div>
+            <label htmlFor="homeCompetency" className="block text-sm font-semibold mb-2 text-gray-700 dark:text-slate-300">
+              Competency
+            </label>
+            <div className="relative sm:max-w-xs">
+              <select
+                id="homeCompetency"
+                value={homeId}
+                onChange={(e) => changeHome(e.target.value)}
+                className="h-10 w-full appearance-none pl-3 pr-9 border text-gray-800 dark:text-slate-200 bg-white border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+              >
+                {activeSet.competencies.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-slate-400" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            {homeId !== competencyId && (
+              <p className="text-xs text-blue-700 dark:text-blue-300 mt-1 font-medium">
+                Saving moves this story to {activeSet.competencies.find((c) => c.id === homeId)?.name}.
+              </p>
+            )}
+          </div>
+        )}
 
         {otherCompetencies.length > 0 && (
           <div>

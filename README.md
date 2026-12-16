@@ -74,6 +74,11 @@ src/
 │   └── AppContext.tsx        # App state, actions, local storage and data migration
 ├── data/
 │   └── presets.ts            # Built-in competency sets (Default, Amazon, Google, ...)
+├── lib/
+│   ├── analytics.ts          # Anonymous usage events (PostHog)
+│   ├── backup.ts             # Backup download and restore
+│   └── stories.ts            # Story lookup helpers
+├── instrumentation-client.ts # Starts analytics in the browser
 └── types/
     └── index.ts
 ```
@@ -93,8 +98,43 @@ storage. They never leave your device, so they won't follow you to another brows
 computer, and clearing site data deletes them. Data saved by older versions of the app
 is moved into the Default set automatically.
 
+### Usage analytics
+
+To see whether the app is being used, the deployed site sends anonymous usage events to
+[PostHog](https://posthog.com). Only these events are sent:
+
+| Event               | Properties                                    |
+| ------------------- | --------------------------------------------- |
+| `$pageview`         | PostHog's standard page and browser fields    |
+| `story_created`     | `format` (STAR or CURL), `preset`             |
+| `story_saved`       | `format`, `preset`                            |
+| `practice_started`  | `scope` (set, competency or story), `preset`  |
+| `story_viewed`      | `preset`                                      |
+| `set_switched`      | `preset`, `custom` (true for your own sets)   |
+| `set_created`       | `from_preset`                                 |
+| `backup_downloaded` | `stories` (a count)                           |
+| `backup_restored`   | none                                          |
+
+`preset` is a built-in set ID such as `amazon`. Story text, titles, and the names of
+competencies or custom sets are never sent. Autocapture, session replay, heatmaps and
+surveys are turned off in code. PostHog keeps an anonymous random ID in local storage so
+it can count returning visitors.
+
+Events are sent to `/relay` on the app's own domain and forwarded to PostHog by a
+rewrite in [`next.config.ts`](next.config.ts), so ad blockers that block PostHog's
+domains don't drop them. The tracking code is in
+[`src/lib/analytics.ts`](src/lib/analytics.ts).
+
+Analytics is off unless the `NEXT_PUBLIC_POSTHOG_KEY` environment variable is set at
+build time, so local development sends nothing by default.
+
 ## Deployment
 
 The app is deployed on [Netlify](https://www.netlify.com) with the build command
-`npm run build` and publish directory `.next`. Netlify blocks deploys that use a
-Next.js version with known critical vulnerabilities, so keep `next` up to date.
+`npm run build` and publish directory `.next`. To turn on usage analytics, set
+`NEXT_PUBLIC_POSTHOG_KEY` to the PostHog project API key (it starts with `phc_`) under
+Site configuration → Environment variables, then redeploy. The project must be in
+PostHog's US region; for the EU region, change the hosts in `next.config.ts` and
+`src/lib/analytics.ts`.
+
+Netlify blocks deploys that use a Next.js version with known critical vulnerabilities, so keep `next` up to date.

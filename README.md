@@ -120,8 +120,9 @@ competencies or custom sets are never sent. Autocapture, session replay, heatmap
 surveys are turned off in code. PostHog keeps an anonymous random ID in local storage so
 it can count returning visitors.
 
-Events are sent to `/relay` on the app's own domain and forwarded to PostHog by a
-rewrite in [`next.config.ts`](next.config.ts), so ad blockers that block PostHog's
+Events are sent to `/relay` on the app's own domain and forwarded to PostHog, by the
+proxy rules in [`netlify.toml`](netlify.toml) on Netlify and by the rewrites in
+[`next.config.ts`](next.config.ts) elsewhere, so ad blockers that block PostHog's
 domains don't drop them. The tracking code is in
 [`src/lib/analytics.ts`](src/lib/analytics.ts).
 
@@ -134,7 +135,7 @@ The app is deployed on [Netlify](https://www.netlify.com) with the build command
 `npm run build` and publish directory `.next`. To turn on usage analytics, set
 `NEXT_PUBLIC_POSTHOG_KEY` to the PostHog project API key (it starts with `phc_`) under
 Site configuration → Environment variables, then redeploy. The project must be in
-PostHog's US region; for the EU region, change the hosts in `next.config.ts` and
-`src/lib/analytics.ts`.
+PostHog's US region; for the EU region, change the hosts in `netlify.toml`,
+`next.config.ts` and `src/lib/analytics.ts`.
 
 Netlify blocks deploys that use a Next.js version with known critical vulnerabilities, so keep `next` up to date.

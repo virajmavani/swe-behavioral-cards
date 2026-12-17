@@ -10,8 +10,9 @@ import posthog from 'posthog-js';
  * - Autocapture, session replay, heatmaps and surveys are off. They could record what
  *   people type or which story they click.
  *
- * Requests go to /relay on this site and next.config.ts forwards them to PostHog, so
- * ad blockers that block PostHog's own domains don't drop them.
+ * Requests go to /relay on this site, which forwards them to PostHog (netlify.toml on
+ * Netlify, next.config.ts elsewhere), so ad blockers that block PostHog's own domains
+ * don't drop them.
  *
  * Tracking is off unless NEXT_PUBLIC_POSTHOG_KEY is set at build time.
  */
@@ -27,6 +28,10 @@ export function initAnalytics(): void {
     api_host: ANALYTICS_PATH,
     ui_host: 'https://us.posthog.com',
     defaults: '2026-08-30',
+    // Send plain JSON instead of gzip. Proxies can drop the `compression` query
+    // parameter or re-encode a binary body, and PostHog then rejects the event
+    // ("Failed to parse request"). The events are tiny, so the extra bytes don't matter.
+    disable_compression: true,
     person_profiles: 'identified_only',
     capture_pageview: true,
     capture_pageleave: false,

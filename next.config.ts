@@ -1,7 +1,23 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Forward analytics through this site so ad blockers that block PostHog's own
+  // domains don't drop the events. Keep the path in sync with ANALYTICS_PATH in
+  // src/lib/analytics.ts.
+  async rewrites() {
+    return [
+      {
+        source: "/relay/static/:path*",
+        destination: "https://us-assets.i.posthog.com/static/:path*",
+      },
+      {
+        source: "/relay/:path*",
+        destination: "https://us.i.posthog.com/:path*",
+      },
+    ];
+  },
+  // PostHog's API paths end in a slash; don't redirect them.
+  skipTrailingSlashRedirect: true,
 };
 
 export default nextConfig;

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { Card, CardFormat } from '@/types';
 import { useApp } from '@/context/AppContext';
+import { track } from '@/lib/analytics';
 
 interface CardEditorProps {
   competencyId: string;
@@ -50,6 +51,7 @@ export default function CardEditor({ competencyId, card, onClose }: CardEditorPr
       linkedCompetencyIds: links.length ? links : undefined,
     });
     if (homeId !== competencyId) moveCard(competencyId, card.id, homeId);
+    track('story_saved', { format, preset: activeSet.presetId });
     onClose();
   };
 

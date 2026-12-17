@@ -10,6 +10,7 @@ import Settings from "@/components/Settings";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SetSelector from "@/components/SetSelector";
 import FlashcardPractice, { PracticeStart } from "@/components/FlashcardPractice";
+import { track } from "@/lib/analytics";
 
 export default function Home() {
   const { activeSet } = useApp();
@@ -18,6 +19,17 @@ export default function Home() {
   const [editingCompetency, setEditingCompetency] = useState<Competency | null>(null);
   const [practiceStart, setPracticeStart] = useState<PracticeStart | null>(null);
   const totalCards = activeSet.competencies.reduce((n, c) => n + c.cards.length, 0);
+
+  const openPractice = (start: PracticeStart) => {
+    // "View" on a story opens the same dialog, already flipped.
+    if (start.flipped) {
+      track("story_viewed", { preset: activeSet.presetId });
+    } else {
+      const scope = start.cardId ? "story" : start.competencyId ? "competency" : "set";
+      track("practice_started", { scope, preset: activeSet.presetId });
+    }
+    setPracticeStart(start);
+  };
 
   return (
     <div className="min-h-screen max-w-6xl mx-auto px-4 py-8 sm:px-6 sm:py-12">
@@ -78,7 +90,7 @@ export default function Home() {
           <h2 className="text-xl font-bold text-gray-800 dark:text-slate-200">{activeSet.name} Competencies</h2>
           <div className="flex flex-wrap gap-2 justify-end">
             <button
-              onClick={() => setPracticeStart({})}
+              onClick={() => openPractice({})}
               disabled={totalCards === 0}
               title={totalCards === 0 ? 'Add a card to start practicing' : 'Practice every story in this set as flashcards'}
               className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 flex items-center font-medium disabled:opacity-50 disabled:cursor-not-allowed"
@@ -131,7 +143,7 @@ export default function Home() {
                 setEditingCompetency(competency);
                 setIsCompetencyManagerOpen(true);
               }}
-              onPractice={(start) => setPracticeStart(start)}
+              onPractice={openPractice}
             />
           ))}
         </Accordion.Root>

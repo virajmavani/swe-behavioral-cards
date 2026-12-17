@@ -7,6 +7,7 @@ import { useApp } from '@/context/AppContext';
 import { getPreset } from '@/data/presets';
 import { ThemeSelect } from './ThemeToggle';
 import { BackupError, downloadBackup, getLastBackupDate, parseBackupFile } from '@/lib/backup';
+import { track } from '@/lib/analytics';
 
 interface SettingsProps {
   open: boolean;
@@ -43,6 +44,7 @@ export default function Settings({ open, onOpenChange }: SettingsProps) {
 
   const handleDownloadBackup = () => {
     downloadBackup(state);
+    track('backup_downloaded', { stories: storyCount });
     setLastBackup(getLastBackupDate());
     setBackupMessage({ kind: 'success', text: `Backup downloaded with ${storyCount} ${storyCount === 1 ? 'story' : 'stories'}.` });
   };
@@ -63,6 +65,7 @@ export default function Settings({ open, onOpenChange }: SettingsProps) {
       );
       if (!ok) return;
       importData(backup.data);
+      track('backup_restored', {});
       setBackupMessage({
         kind: 'success',
         text: `Restored ${backup.storyCount} ${backup.storyCount === 1 ? 'story' : 'stories'} from the backup.`,

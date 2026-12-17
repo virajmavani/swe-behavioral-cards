@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useApp } from '@/context/AppContext';
 import { getPreset } from '@/data/presets';
+import { track } from '@/lib/analytics';
 
 type DialogMode = { kind: 'create' } | { kind: 'rename' } | null;
 
@@ -67,6 +68,9 @@ export default function SetSelector() {
     }
     if (dialog?.kind === 'create') {
       createSet(trimmed, sourceSetId);
+      track('set_created', {
+        from_preset: state.sets.find((s) => s.id === sourceSetId)?.presetId ?? 'default',
+      });
     } else {
       renameSet(activeSet.id, trimmed);
     }
@@ -90,7 +94,12 @@ export default function SetSelector() {
             <select
               id="competencySet"
               value={activeSet.id}
-              onChange={(e) => setActiveSet(e.target.value)}
+              onChange={(e) => {
+                const next = state.sets.find((s) => s.id === e.target.value);
+                setActiveSet(e.target.value);
+                // Custom set names are user text, so only send the preset it came from.
+                if (next) track('set_switched', { preset: next.presetId, custom: !next.isPreset });
+              }}
               className={dropdownClass}
             >
               <optgroup label="Company presets">

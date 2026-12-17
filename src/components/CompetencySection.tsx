@@ -8,6 +8,7 @@ import { useApp } from '@/context/AppContext';
 import CardEditor from './CardEditor';
 import type { PracticeStart } from './FlashcardPractice';
 import { linkedNames, storiesFor } from '@/lib/stories';
+import { track } from '@/lib/analytics';
 
 interface CompetencySectionProps {
   competency: Competency;
@@ -29,6 +30,7 @@ export default function CompetencySection({ competency, onEdit, onPractice }: Co
   const handleAddCard = () => {
     if (newCardTitle.trim()) {
       addCard(competency.id, newCardTitle.trim(), newCardFormat);
+      track('story_created', { format: newCardFormat, preset: activeSet.presetId });
       setNewCardTitle('');
       setNewCardFormat('STAR');
       setIsNewCardDialogOpen(false);
